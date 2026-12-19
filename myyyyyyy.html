@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pakistan Stock Exchange</title>
+
+  <style>
+    /* =====================================================
+       CONTENTS OF THIS CSS
+       1. SETTINGS (colors, sizes)  <-- change the look here
+       2. Page basics
+       3. Header and navigation
+       4. Page heading
+       5. Ticker
+       6. Index card + bar chart
+       7. Statistic cards
+       8. Table and news panels
+       9. Footer
+       10. Animations
+       11. Mobile screens
+       ===================================================== */
+
+
+    /* =====================================================
+       1. SETTINGS
+       Change a value here and it updates everywhere.
+       ===================================================== */
+    :root {
+      /* Colors */
+      --color-dark:        #102a3a;   /* header start, footer */
+      --color-green:       #087754;   /* header end */
+      --color-text:        #183044;   /* main text */
+      --color-muted:       #667987;   /* grey small text */
+      --color-up:          #07875b;   /* rising prices */
+      --color-down:        #d34b52;   /* falling prices */
+      --color-link-hover:  #8de0b7;   /* nav link on hover */
+      --color-bar:         #64bd91;   /* chart bars */
+      --color-border:      #e8eeeb;   /* thin lines */
+      --color-white:       white;
+
+      /* Page background (top -> bottom) */
+      --bg-top:            #eaf5ef;
+      --bg-bottom:         #f3f6f5;
+
+      /* Sizes */
+      --page-width:        1100px;
+      --radius:            8px;
+      --radius-big:        10px;
+      --gap:               16px;
+
+      /* Shadows */
+      --shadow-small:      0 4px 14px #1830440d;
+      --shadow-medium:     0 5px 18px #18304412;
+      --shadow-hover:      0 8px 20px #1830441a;
+
+      /* Animation speed */
+      --speed-fast:        0.3s;
+      --speed-slow:        0.8s;
+    }
+
+
+    /* =====================================================
+       2. PAGE BASICS
+       ===================================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0, var(--bg-bottom) 270px);
+      color: var(--color-text);
+    }
+
+    /* Keeps content centered and not too wide */
+    .container {
+      width: 90%;
+      max-width: var(--page-width);
+      margin: 0 auto;
+    }
+
+    main {
+      padding-top: 30px;
+      padding-bottom: 40px;
+    }
+
+    /* Text colors for prices (use class="green" or class="red") */
+    .green { color: var(--color-up); }
+    .red   { color: var(--color-down); }
+
+    /* White boxes: these three share the same look.
+       Change here to change all of them. */
+    .ticker,
+    .stat-card,
+    .panel {
+      background-color: var(--color-white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-small);
+    }
+
+
+    /* =====================================================
+       3. HEADER AND NAVIGATION
+       ===================================================== */
+    header {
+      background: linear-gradient(110deg, var(--color-dark), var(--color-green));
+      color: white;
+      padding: 18px 0;
+      box-shadow: 0 4px 14px #102a3a22;
+    }
+
+    .navigation {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logo {
+      margin: 0;
+      font-size: 20px;
+      animation: slide-in 0.7s ease-out;
+    }
+
+    nav a {
+      margin-left: 18px;
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color var(--speed-fast);
+    }
+
+    nav a:hover {
+      color: var(--color-link-hover);
+    }
+
+
+    /* =====================================================
+       4. PAGE HEADING
+       ===================================================== */
+    .page-heading {
+      margin-bottom: 22px;
+      animation: slide-in 0.7s ease-out;
+    }
+
+    .page-heading p {
+      margin-top: 7px;
+      color: var(--color-muted);
+    }
+
+
+    /* =====================================================
+       5. TICKER (the small row of indexes)
+       ===================================================== */
+    .ticker {
+      display: flex;
+      gap: 28px;
+      overflow-x: auto;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      animation: fade-in var(--speed-slow) ease-out;
+    }
+
+    .ticker-item {
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .ticker-name {
+      margin-right: 7px;
+      font-weight: bold;
+    }
+
+
+    /* =====================================================
+       6. INDEX CARD + BAR CHART
+       ===================================================== */
+    .index-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 25px;
+      padding: 25px;
+      margin-bottom: 20px;
+      background: linear-gradient(120deg, white, #f2faf5);
+      border-radius: var(--radius-big);
+      box-shadow: var(--shadow-medium);
+      animation: fade-in 0.9s ease-out;
+    }
+
+    .index-label {
+      margin: 0 0 8px;
+      color: var(--color-muted);
+      font-size: 14px;
+    }
+
+    .index-value {
+      margin: 0;
+      font-size: 38px;
+    }
+
+    .index-change {
+      margin-bottom: 0;
+      font-weight: bold;
+    }
+
+    /* The chart box */
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      width: 35%;
+      height: 110px;
+      padding: 10px;
+      border-bottom: 1px solid #dfe7e4;
+    }
+
+    /* One bar. Its height is set in the HTML (style="height: 35%") */
+    .bar {
+      flex: 1;
+      background-color: var(--color-bar);
+      border-radius: 4px 4px 0 0;
+      transform: scaleY(0);
+      transform-origin: bottom;
+      animation: grow-bar var(--speed-slow) ease-out forwards;
+    }
+
+    /* Each bar starts a little later than the one before it */
+    .bar:nth-child(2) { animation-delay: 0.1s; }
+    .bar:nth-child(3) { animation-delay: 0.2s; }
+    .bar:nth-child(4) { animation-delay: 0.3s; }
+    .bar:nth-child(5) { animation-delay: 0.4s; }
+    .bar:nth-child(6) { animation-delay: 0.5s; }
+    .bar:nth-child(7) { animation-delay: 0.6s; }
+    .bar:nth-child(8) { animation-delay: 0.7s; }
+
+
+    /* =====================================================
+       7. STATISTIC CARDS (3 boxes)
+       ===================================================== */
+    .statistics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);   /* 3 equal columns */
+      gap: var(--gap);
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      padding: 18px;
+      transition: transform var(--speed-fast), box-shadow var(--speed-fast);
+      animation: fade-in var(--speed-slow) ease-out;
+    }
+
+    /* Card lifts up when the mouse is over it */
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .stat-card h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+    }
+
+    .stat-number {
+      margin: 0;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .stat-note {
+      margin: 7px 0 0;
+      color: var(--color-muted);
+      font-size: 12px;
+    }
+
+
+    /* =====================================================
+       8. TABLE AND NEWS PANELS
+       ===================================================== */
+    /* Two columns: table (wide) and news (narrow) */
+    .content {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      min-width: 0;
+      padding: 20px;
+      animation: fade-in 1s ease-out;
+    }
+
+    .panel h2 {
+      margin-top: 0;
+      font-size: 18px;
+    }
+
+    /* --- Company table --- */
+    .table-scroll {
+      overflow-x: auto;   /* lets the table scroll on small screens */
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--color-border);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--color-muted);
+      font-size: 11px;
+    }
+
+    /* --- News list --- */
+    .news-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--color-border);
+      transition: padding-left var(--speed-fast);
+    }
+
+    .news-item:hover {
+      padding-left: 6px;
+    }
+
+    .news-item:last-child {
+      border-bottom: none;
+    }
+
+    .news-item h3 {
+      margin: 5px 0;
+      font-size: 14px;
+    }
+
+    .news-item p {
+      margin: 0;
+      color: var(--color-muted);
+      font-size: 12px;
+    }
+
+    .disclaimer {
+      margin-top: 20px;
+      color: var(--color-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+
+    /* =====================================================
+       9. FOOTER
+       ===================================================== */
+    footer {
+      padding: 18px 0;
+      background-color: var(--color-dark);
+      color: white;
+      text-align: center;
+      font-size: 12px;
+    }
+
+
+    /* =====================================================
+       10. ANIMATIONS
+       The names below are used above (animation: fade-in ...)
+       ===================================================== */
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(15px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateX(-20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes grow-bar {
+      to { transform: scaleY(1); }
+    }
+
+    /* Turn off animations for people who prefer less movement */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+
+    /* =====================================================
+       11. MOBILE SCREENS (700px wide or less)
+       ===================================================== */
+    @media (max-width: 700px) {
+      .navigation {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      nav a {
+        margin: 0 14px 0 0;
+      }
+
+      .index-card {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .chart {
+        width: 90%;
+      }
+
+      /* Stack everything in one column */
+      .statistics,
+      .content {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =====================================================
+       HEADER: site name + menu links
+       (each link's href must match an id further down)
+       ===================================================== -->
+  <header>
+    <div class="container navigation">
+      <h1 class="logo">Pakistan Stock Exchange</h1>
+
+      <nav>
+        <a href="#overview">Overview</a>
+        <a href="#companies">Companies</a>
+        <a href="#news">Market news</a>
+      </nav>
+    </div>
+  </header>
+
+
+  <main class="container" id="overview">
+
+    <!-- ===================== HEADING ===================== -->
+    <section class="page-heading">
+      <h2>Market Overview</h2>
+      <p>Follow the latest market activity and company prices.</p>
+    </section>
+
+
+    <!-- =====================================================
+         TICKER
+         To add an index, copy one "ticker-item" line.
+         Use class "green" for up and "red" for down.
+         ===================================================== -->
+    <section class="ticker" aria-label="Market index examples">
+      <div class="ticker-item"><span class="ticker-name">KSE 100</span>118,745.32 <span class="green">+0.84%</span></div>
+      <div class="ticker-item"><span class="ticker-name">KSE 30</span>36,192.08 <span class="green">+0.51%</span></div>
+      <div class="ticker-item"><span class="ticker-name">BANKS</span>25,830.41 <span class="red">-0.23%</span></div>
+      <div class="ticker-item"><span class="ticker-name">OIL &amp; GAS</span>14,206.77 <span class="green">+1.12%</span></div>
+    </section>
+
+
+    <!-- =====================================================
+         MAIN INDEX CARD
+         Left: index number. Right: decorative bar chart.
+         Bar height: change the percentage (35% -> 80%).
+         To add a bar, copy one line (add a new
+         ".bar:nth-child(9)" delay in the CSS if you want).
+         ===================================================== -->
+    <section class="index-card">
+      <div>
+        <p class="index-label">KSE 100 Index</p>
+        <p class="index-value">118,745.32</p>
+        <p class="index-change green">+987.45 (0.84%) today</p>
+        <p class="stat-note">Example closing value · 16 December 2026</p>
+      </div>
+
+      <div class="chart" aria-label="Decorative market activity chart">
+        <div class="bar" style="height: 35%"></div>
+        <div class="bar" style="height: 50%"></div>
+        <div class="bar" style="height: 42%"></div>
+        <div class="bar" style="height: 65%"></div>
+        <div class="bar" style="height: 55%"></div>
+        <div class="bar" style="height: 78%"></div>
+        <div class="bar" style="height: 68%"></div>
+        <div class="bar" style="height: 95%"></div>
+      </div>
+    </section>
+
+
+    <!-- =====================================================
+         THREE STATISTIC CARDS
+         Edit the title, number and note of each card.
+         ===================================================== -->
+    <section class="statistics" aria-label="Market statistics">
+
+      <div class="stat-card">
+        <h2>Shares traded</h2>
+        <p class="stat-number">284.6M</p>
+        <p class="stat-note">Example daily volume</p>
+      </div>
+
+      <div class="stat-card">
+        <h2>Companies rising</h2>
+        <p class="stat-number green">126</p>
+        <p class="stat-note">Example market breadth</p>
+      </div>
+
+      <div class="stat-card">
+        <h2>Companies falling</h2>
+        <p class="stat-number red">69</p>
+        <p class="stat-note">Example market breadth</p>
+      </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         TABLE (left) + NEWS (right)
+         ===================================================== -->
+    <div class="content">
+
+      <!-- ---------- COMPANY TABLE ----------
+           To add a company, copy one <tr>...</tr> block.
+           Last cell: class "green" (up) or "red" (down). -->
+      <section class="panel" id="companies">
+        <h2>Popular Companies</h2>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Symbol</th>
+                <th>Price (PKR)</th>
+                <th>Change</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr>
+                <td>Oil &amp; Gas Development</td>
+                <td>OGDC</td>
+                <td>328.42</td>
+                <td class="green">+2.34%</td>
+              </tr>
+
+              <tr>
+                <td>Pakistan Petroleum</td>
+                <td>PPL</td>
+                <td>184.67</td>
+                <td class="green">+1.82%</td>
+              </tr>
+
+              <tr>
+                <td>Meezan Bank</td>
+                <td>MEBL</td>
+                <td>251.90</td>
+                <td class="green">+1.26%</td>
+              </tr>
+
+              <tr>
+                <td>United Bank</td>
+                <td>UBL</td>
+                <td>572.15</td>
+                <td class="red">-0.68%</td>
+              </tr>
+
+              <tr>
+                <td>Lucky Cement</td>
+                <td>LUCK</td>
+                <td>1,245.30</td>
+                <td class="green">+0.91%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ---------- NEWS LIST ----------
+           To add a news item, copy one <article> block. -->
+      <section class="panel" id="news">
+        <h2>Market News</h2>
+
+        <article class="news-item">
+          <h3>Market summary</h3>
+          <p>Example: the KSE 100 Index closed higher today.</p>
+        </article>
+
+        <article class="news-item">
+          <h3>Company announcements</h3>
+          <p>Check company announcements and exchange updates.</p>
+        </article>
+
+        <article class="news-item">
+          <h3>Investor information</h3>
+          <p>Learn about the companies listed on the exchange.</p>
+        </article>
+      </section>
+
+    </div>
+
+
+    <!-- ===================== DISCLAIMER ===================== -->
+    <p class="disclaimer">
+      This is a student website design, not the official Pakistan Stock Exchange website.
+      All prices, figures, and news are made-up examples and are not live financial data.
+    </p>
+
+  </main>
+
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    Pakistan Stock Exchange website design practice
+  </footer>
+
+</body>
+</html>
