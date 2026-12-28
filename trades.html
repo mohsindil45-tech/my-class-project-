@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Graphs - Pakistan Stock Exchange</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; background: linear-gradient(180deg, #eaf5ef 0, #f3f6f5 270px); color: #183044; }
+  .container { width: 90%; max-width: 1100px; margin: 0 auto; }
+  header { background: linear-gradient(110deg, #102a3a, #087754); color: white; padding: 18px 0; box-shadow: 0 4px 14px #102a3a22; }
+  header .container { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  header h1 { margin: 0; font-size: 20px; }
+  nav a { color: white; text-decoration: none; font-size: 14px; margin-right: 16px; }
+  nav a:hover { color: #8de0b7; }
+  .price { font-size: 44px; font-weight: bold; margin: 6px 0; }
+  .up { color: #07875b; }
+  .down { color: #d34b52; }
+  svg { width: 100%; height: 320px; display: block; border-bottom: 1px solid #dfe7e4; background: white; border-radius: 10px; box-shadow: 0 5px 18px #18304412; margin-top: 12px; }
+  #stocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 22px 0; }
+  button { font: inherit; text-align: left; color: inherit; background: white; box-shadow: 0 4px 14px #1830440d; border: 2px solid transparent; border-radius: 8px; padding: 14px; cursor: pointer; }
+  button.active { border-color: #087754; }
+  button b { display: block; font-size: 20px; margin: 6px 0; }
+  p.note { color: #667987; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <h1>Pakistan Stock Exchange</h1>
+      <nav>
+    <a href="../uni%20project.html#overview">Overview</a>
+    <a href="companies%20.html">Companies</a>
+    <a href="../uni%20project.html#news">Market News</a>
+    <a href="group.html">Group Information</a>
+  </nav>
+<div>
+</header>
+<div class="container">
+
+  <h2 id="name"></h2>
+  <div class="price" id="price"></div>
+  <div id="change"></div>
+  <svg id="graph" viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-label="Share price graph"></svg>
+
+  <div id="stocks"></div>
+  <p class="note">Student design. Prices and graphs are made-up examples, not live data.</p>
+</div>
+
+<script>
+  // Name, symbol, price per share, change %
+  const companies = [
+    ["Oil & Gas Development", "OGDC", 328.42, 2.34],
+    ["Attock Petroleum", "ATTOCK", 220.67, 1.82],
+    ["Askari Bank", "AKBL", 300.00, 1.26],
+    ["Muslim Commercial Bank", "MCB", 585.15, -0.68],
+    ["Fauji Cement", "FCCL", 1245.30, 0.91]
+  ];
+  // Shape of the example graph (small ups and downs)
+  const wiggle = [0, .5, -.3, .4, -.5, .2, -.2, .6, -.4, .3, 0];
+  const money = n => "PKR " + n.toLocaleString("en-US", { minimumFractionDigits: 2 });
+
+  function show(i) {
+    const [name, symbol, price, change] = companies[i];
+    const color = change < 0 ? "#d34b52" : "#07875b";
+    const start = price / (1 + change / 100);
+    const values = wiggle.map((w, k) => start + (price - start) * (k / 10 + w * .4));
+    const low = Math.min(...values), high = Math.max(...values);
+    const points = values.map((v, k) => (k * 100) + "," + (300 - (v - low) / (high - low) * 280)).join(" ");
+
+    document.getElementById("name").textContent = name + " (" + symbol + ")";
+    document.getElementById("price").textContent = money(price);
+    const c = document.getElementById("change");
+    c.textContent = (change > 0 ? "+" : "") + change + "% today";
+    c.className = change < 0 ? "down" : "up";
+    document.getElementById("graph").innerHTML =
+      `<polygon points="0,320 ${points} 1000,320" fill="${color}" opacity=".15"/>
+       <polyline points="${points}" fill="none" stroke="${color}" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
+    document.querySelectorAll("#stocks button").forEach((b, n) => b.classList.toggle("active", n === i));
+  }
+
+  companies.forEach(([name, symbol, price], i) => {
+    const button = document.createElement("button");
+    button.innerHTML = `${symbol}<b>${money(price)}</b>per share`;
+    button.addEventListener("click", () => show(i));
+    document.getElementById("stocks").appendChild(button);
+  });
+  show(0);
+</script>
+</body>
+</html>
